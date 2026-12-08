@@ -7,6 +7,9 @@
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- PeerJS untuk Koneksi P2P Kilat dengan Kode PIN 5 Angka -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
     <!-- Font Inter & Amiri (Aksen Kaligrafi Arab/Islami) -->
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -54,6 +57,12 @@
         .lantern-animate {
             transform-origin: top center;
             animation: lantern-sway 4s ease-in-out infinite;
+        }
+
+        /* Gaya Input PIN 5 Angka Besar */
+        .pin-input {
+            letter-spacing: 0.45em;
+            padding-left: 0.45em;
         }
 
         /* Custom scrollbar */
@@ -141,19 +150,19 @@
 
             <!-- Panduan Visual Singkat 3 Langkah -->
             <div class="bg-white/90 border border-amber-300/80 rounded-2xl p-4 shadow-sm">
-                <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider mb-2.5 text-center">Cara Menghubungkan (Tanpa QR & Tanpa Internet)</p>
+                <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider mb-2.5 text-center">Cara Menghubungkan (Cukup 5 Angka)</p>
                 <div class="grid grid-cols-3 gap-2 text-center text-[11px] text-slate-700">
                     <div class="p-2 rounded-xl bg-emerald-50/80 border border-emerald-100">
-                        <div class="text-lg mb-0.5">📡</div>
-                        <strong>1. Hotspot</strong><br>Satu jaringan WiFi / Hotspot HP
+                        <div class="text-lg mb-0.5">🔢</div>
+                        <strong>1. Kode 5 Angka</strong><br>Juri buka menu Host
                     </div>
                     <div class="p-2 rounded-xl bg-amber-50/80 border border-amber-100">
-                        <div class="text-lg mb-0.5">🛡️</div>
-                        <strong>2. Kode Juri</strong><br>Masukkan angka <strong>1234</strong>
+                        <div class="text-lg mb-0.5">⌨️</div>
+                        <strong>2. Ketik Kode</strong><br>Peserta isi nama & 5 angka
                     </div>
                     <div class="p-2 rounded-xl bg-emerald-50/80 border border-emerald-100">
                         <div class="text-lg mb-0.5">🔔</div>
-                        <strong>3. Kode Regu</strong><br>Masukkan angka <strong>4321</strong>
+                        <strong>3. Siap Lomba</strong><br>Otomatis tersambung!
                     </div>
                 </div>
             </div>
@@ -162,65 +171,50 @@
         <!-- Tombol Bantuan & Mode Simulasi Demo -->
         <div class="px-5 w-full flex flex-wrap items-center justify-center gap-2.5">
             <button onclick="toggleModal('modalGuide', true)" class="px-4 py-2.5 rounded-2xl bg-emerald-900/10 hover:bg-emerald-900/20 border border-emerald-800/30 text-emerald-950 text-xs font-bold flex items-center gap-1.5 transition">
-                <span>📖 Panduan Lengkap</span>
+                <span>📖 Panduan Penggunaan</span>
             </button>
             <button onclick="startDemoMode()" class="px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition">
-                <span>⚡ Tes Simulasi 3 Regu</span>
+                <span>⚡ Tes Simulasi 1 HP</span>
             </button>
         </div>
     </main>
 
     <!-- =====================================================================
-         1B. FORM MASUK JURI (KODE 1234)
-    ===================================================================== -->
-    <section id="viewHostLogin" class="hidden flex-1 flex flex-col max-w-md mx-auto w-full p-4">
-        <div class="my-auto bg-white border-2 border-amber-400 rounded-3xl p-6 space-y-5 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                    <span class="text-[11px] font-bold text-amber-600 uppercase">Ruang Kontrol Dewan Juri</span>
-                    <h2 class="text-xl font-black text-emerald-950">Aktifkan Host</h2>
-                </div>
-                <button onclick="backToLanding()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Kembali</button>
-            </div>
-
-            <div>
-                <label class="block text-xs font-extrabold text-emerald-900 uppercase mb-1.5">Masukkan Kode Juri (1234)</label>
-                <input id="inputHostPin" type="tel" inputmode="numeric" maxlength="4" value="1234" placeholder="1234" class="w-full px-4 py-4 rounded-2xl bg-amber-50/70 border-2 border-emerald-700 text-center text-3xl font-black tracking-[0.5em] text-emerald-950 focus:outline-none focus:border-amber-500">
-            </div>
-
-            <button onclick="activateHostRoom()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-700 hover:from-emerald-800 hover:to-emerald-600 text-white font-black text-sm shadow-lg border border-amber-400">
-                AKTIFKAN RUANG JURI
-            </button>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         2. DASHBOARD HOST (JURI) - SUPER SIMPEL & ELEGAN
+         2. DASHBOARD HOST (JURI) - KODE 5 ANGKA + 3 TOMBOL UTAMA
     ===================================================================== -->
     <section id="viewHost" class="hidden flex-1 flex flex-col max-w-2xl mx-auto w-full p-3.5 sm:p-4 gap-3.5">
-        <!-- Header Host -->
-        <header class="flex items-center justify-between bg-emerald-950 text-white border-b-2 border-amber-400 px-4 py-3 rounded-2xl shadow-md">
-            <div class="flex items-center gap-2.5">
-                <span class="text-xl">🕌</span>
-                <div>
-                    <div class="flex items-center gap-2">
+        <!-- Header Host + Kartu Kode PIN 5 Angka -->
+        <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-white border-2 border-amber-400 px-4 py-3.5 rounded-3xl shadow-lg">
+            <div class="flex items-center justify-between border-b border-emerald-800/80 pb-2.5 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🕌</span>
+                    <div>
                         <h2 class="font-extrabold text-sm sm:text-base text-amber-300 leading-tight">PANEL DEWAN JURI</h2>
-                        <span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">KODE: 1234</span>
+                        <span id="hostConnectedCount" class="text-xs text-emerald-200">0 Kelompok Terhubung</span>
                     </div>
-                    <span id="hostConnectedCount" class="text-xs text-emerald-200 flex items-center gap-1.5 mt-0.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>Menunggu Peserta (Kode 4321)...</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="hostNetworkBadge" class="px-2.5 py-1 rounded-full bg-emerald-800/90 border border-emerald-500/50 text-[10px] font-bold text-emerald-200">
+                        Menyiapkan Kode...
                     </span>
+                    <button onclick="confirmExit()" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-200" title="Keluar">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button onclick="hostBroadcastDiscoveryPing()" class="px-2.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-amber-200 text-xs font-bold" title="Pindai ulang perangkat lokal">
-                    🔄 Sinkron
-                </button>
-                <button onclick="confirmExit()" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-emerald-200" title="Keluar">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
+
+            <!-- Tampilan Kode PIN 5 Angka Besar -->
+            <div class="flex items-center justify-between bg-emerald-950/80 border border-amber-400/50 rounded-2xl px-4 py-2.5">
+                <div>
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Kode Ruang (Sebutkan ke Peserta)</span>
+                    <div id="hostRoomCodeDisplay" class="text-3xl sm:text-4xl font-black tracking-[0.22em] text-white font-mono mt-0.5">
+                        -----
+                    </div>
+                </div>
+                <button onclick="copyHostPinCode()" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 transition text-emerald-950 font-black text-xs shadow">
+                    📋 Salin Kode
                 </button>
             </div>
         </header>
@@ -283,47 +277,46 @@
 
             <div id="hostGroupsList" class="space-y-2.5">
                 <div class="text-center py-8 text-slate-500 text-sm">
-                    Menunggu kelompok bergabung dengan kode <strong class="text-emerald-800">4321</strong>...<br>
-                    <span class="text-xs text-slate-400">Pastikan HP Juri dan HP Kelompok berada di WiFi/Hotspot yang sama.</span>
+                    Belum ada kelompok yang bergabung.<br>
+                    Minta peserta memasukkan <strong class="text-emerald-800">Kode 5 Angka</strong> di atas pada HP masing-masing.
                 </div>
             </div>
         </div>
     </section>
 
     <!-- =====================================================================
-         3. TAMPILAN KELOMPOK (PESERTA) - KODE ANGKA 4321
+         3. TAMPILAN KELOMPOK (PESERTA) - INPUT NAMA + 5 ANGKA SAJA
     ===================================================================== -->
     <section id="viewPlayer" class="hidden flex-1 flex flex-col max-w-lg mx-auto w-full p-4">
-        <!-- Form Gabung Lomba Peserta -->
+        <!-- Form Gabung 5 Angka -->
         <div id="playerSetupCard" class="my-auto bg-white border-2 border-emerald-700/30 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                    <span class="text-[11px] font-bold text-amber-600 uppercase">Masuk Ruang Lomba</span>
+                    <span class="text-[11px] font-bold text-amber-600 uppercase">Masuk Lomba Cerdas Cermat</span>
                     <h2 class="text-xl font-black text-emerald-950">Gabung Kelompok</h2>
                 </div>
-                <button onclick="backToLanding()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Kembali</button>
+                <button onclick="confirmExit()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Kembali</button>
             </div>
 
-            <!-- Langkah 1: Nama Regu -->
+            <!-- Kolom 1: Nama Regu -->
             <div>
-                <label class="block text-xs font-extrabold text-emerald-900 uppercase mb-1.5">1. Isi Nama Kelompok / Regu</label>
-                <input id="inputGroupName" type="text" maxlength="22" placeholder="Misal: Regu Al-Fatihah / Kelompok A" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border-2 border-emerald-700/40 text-emerald-950 font-extrabold focus:outline-none focus:border-emerald-700">
+                <label class="block text-xs font-extrabold text-emerald-900 uppercase mb-1.5">1. Nama Kelompok / Regu</label>
+                <input id="inputGroupName" type="text" maxlength="22" placeholder="Contoh: Regu Al-Fatih" class="w-full px-4 py-3.5 rounded-2xl bg-amber-50/50 border-2 border-emerald-700/40 text-emerald-950 font-extrabold text-base focus:outline-none focus:border-emerald-700">
             </div>
 
-            <!-- Langkah 2: Kode Peserta 4321 -->
+            <!-- Kolom 2: Kode PIN 5 Angka -->
             <div>
-                <label class="block text-xs font-extrabold text-emerald-900 uppercase mb-1.5">2. Masukkan Kode Peserta (4321)</label>
-                <input id="inputPlayerPin" type="tel" inputmode="numeric" maxlength="4" value="4321" placeholder="4321" class="w-full px-4 py-3.5 rounded-2xl bg-emerald-50/60 border-2 border-emerald-700 text-center text-2xl font-black tracking-[0.5em] text-emerald-950 focus:outline-none focus:border-amber-500">
+                <label class="block text-xs font-extrabold text-emerald-900 uppercase mb-1.5">2. Kode 5 Angka dari Juri</label>
+                <input id="inputRoomPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="00000" oninput="handlePinInput(this)" class="pin-input w-full py-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-700/50 text-emerald-950 font-black font-mono text-3xl sm:text-4xl text-center focus:outline-none focus:border-emerald-800 focus:bg-white transition">
+                <p id="playerJoinHint" class="text-[11px] text-slate-500 text-center mt-2">
+                    Masukkan 5 angka yang tampil di layar HP Juri
+                </p>
             </div>
 
             <!-- Tombol Gabung -->
-            <button id="btnPlayerJoin" onclick="joinWithPlayerCode()" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-emerald-800 to-emerald-700 hover:from-emerald-700 hover:to-emerald-600 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg border border-amber-400/50">
-                <span>🔔 GABUNG LOMBA SEKARANG</span>
+            <button id="btnPlayerJoin" onclick="playerConnectWithPin()" class="w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-emerald-800 to-emerald-700 hover:from-emerald-700 hover:to-emerald-600 active:scale-[0.98] transition text-white font-black text-base flex items-center justify-center gap-2 shadow-lg border-2 border-amber-400/60">
+                <span>🔔 GABUNG SEKARANG</span>
             </button>
-
-            <p id="playerDiscoveryHint" class="text-center text-xs text-slate-500">
-                Pastikan HP Juri sudah mengaktifkan Ruang Juri (Kode <strong>1234</strong>) pada Hotspot/WiFi yang sama.
-            </p>
         </div>
 
         <!-- Layar Utama Peserta (Setelah Terhubung ke Juri) -->
@@ -335,9 +328,9 @@
                     <h2 id="displayPlayerGroupName" class="text-lg sm:text-xl font-black text-white">KELOMPOK A</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="playerConnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-800 border border-emerald-500 text-emerald-200 text-xs font-bold">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-800 border border-emerald-500 text-emerald-200 text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                        Terhubung
+                        Terhubung (<span id="displayConnectedPin">-----</span>)
                     </span>
                     <button onclick="confirmExit()" class="p-2 rounded-xl bg-emerald-900 text-emerald-200 text-xs">Keluar</button>
                 </div>
@@ -365,49 +358,38 @@
     </section>
 
     <!-- =====================================================================
-         MODAL PANDUAN OFFLINE
+         MODAL PANDUAN PENGGUNAAN
     ===================================================================== -->
     <div id="modalGuide" class="hidden fixed inset-0 z-40 bg-emerald-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 class="font-black text-lg text-emerald-950">Panduan Penggunaan Offline</h3>
+                <h3 class="font-black text-lg text-emerald-950">Panduan Penggunaan</h3>
                 <button onclick="toggleModal('modalGuide', false)" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold">✕</button>
             </div>
             <ol class="space-y-3 text-sm text-slate-700">
                 <li class="flex gap-3">
                     <span class="w-6 h-6 rounded-full bg-emerald-800 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-                    <div><strong>Nyalakan Hotspot HP:</strong> Aktifkan Tethering/Hotspot di HP Juri (tanpa kuota internet) dan sambungkan WiFi semua HP Kelompok ke Hotspot tersebut.</div>
+                    <div><strong>Juri Membuka Panel Host:</strong> Ketuk tombol <em>JADI HOST (JURI)</em>. Layar otomatis menampilkan <strong>Kode Ruang 5 Angka</strong> di bagian atas.</div>
                 </li>
                 <li class="flex gap-3">
                     <span class="w-6 h-6 rounded-full bg-emerald-800 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-                    <div><strong>Aktifkan Juri (Kode 1234):</strong> Pada HP Juri pilih <em>JADI HOST (JURI)</em>, masukkan kode <strong>1234</strong> lalu tekan <em>Aktifkan Ruang Juri</em>.</div>
+                    <div><strong>Kelompok Memasukkan 5 Angka:</strong> Setiap regu memilih <em>JADI KELOMPOK (PESERTA)</em>, mengisi nama regu dan 5 angka dari Juri, lalu langsung masuk ke layar tombol bel.</div>
                 </li>
                 <li class="flex gap-3">
                     <span class="w-6 h-6 rounded-full bg-emerald-800 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-                    <div><strong>Gabung Peserta (Kode 4321):</strong> Pada HP Kelompok pilih <em>JADI KELOMPOK</em>, isi nama regu dan kode <strong>4321</strong>, lalu tekan <em>Gabung Lomba Sekarang</em>.</div>
+                    <div><strong>Kontrol Juri:</strong> Tekan <em>BUKA BEL</em> saat soal siap direbutkan, <em>KUNCI BEL</em> untuk menahan, dan <em>RESET BEL</em> untuk ronde berikutnya.</div>
                 </li>
             </ol>
-            <button onclick="toggleModal('modalGuide', false)" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm">Siap Digunakan</button>
+            <button onclick="toggleModal('modalGuide', false)" class="w-full py-3 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm">Mengerti</button>
         </div>
     </div>
 
     <!-- =====================================================================
-         JAVASCRIPT LOGIC (AUTO-DISCOVERY LOKAL 1234/4321 + AUDIO SYNTH)
+         JAVASCRIPT LOGIC (KODE PIN 5 ANGKA P2P + LOCAL CHANNEL + AUDIO SYNTH)
     ===================================================================== -->
     <script>
         // =================================================================
-        // 1. KONSTANTA KODE TETAP & SALURAN SINKRONISASI OFFLINE
-        // =================================================================
-        const HOST_CODE = '1234';
-        const PLAYER_CODE = '4321';
-        const CHANNEL_NAME = 'bel_cerdas_cermat_islami_1234_4321';
-        const STORAGE_BUS_KEY = 'bcc_islami_local_bus_v1';
-
-        // BroadcastChannel untuk komunikasi instan antar-tab/window pada browser yang sama
-        const localChannel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
-
-        // =================================================================
-        // 2. WEB AUDIO API (EFEK SUARA BEL CERDAS CERMAT ISLAMI - 100% OFFLINE)
+        // 1. WEB AUDIO API (EFEK SUARA BEL CERDAS CERMAT ISLAMI - 100% OFFLINE)
         // =================================================================
         let audioCtx = null;
 
@@ -427,7 +409,6 @@
                 const now = audioCtx.currentTime;
 
                 if (type === 'ding') {
-                    // Bunyi bel gong/chime merdu & nyaring 2 nada harmonis
                     [880, 1318.51].forEach((freq, i) => {
                         const osc = audioCtx.createOscillator();
                         const gain = audioCtx.createGain();
@@ -471,7 +452,7 @@
         }
 
         // =================================================================
-        // 3. UTILITAS UI & NAVIGASI
+        // 2. UTILITAS UI & NOTIFIKASI
         // =================================================================
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toastContainer');
@@ -495,23 +476,27 @@
             document.getElementById(id).classList.toggle('hidden', !show);
         }
 
-        function openRoleSetup(role) {
+        function copyHostPinCode() {
+            if (!hostRoomPin) return;
+            const temp = document.createElement('input');
+            temp.value = hostRoomPin;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Kode ${hostRoomPin} berhasil disalin!`, 'success');
+        }
+
+        function selectRole(role) {
             initAudio();
             document.getElementById('viewLanding').classList.add('hidden');
             if (role === 'host') {
-                document.getElementById('viewHostLogin').classList.remove('hidden');
-                document.getElementById('inputHostPin').focus();
+                document.getElementById('viewHost').classList.remove('hidden');
+                initHostRoom();
             } else {
                 document.getElementById('viewPlayer').classList.remove('hidden');
-                document.getElementById('inputGroupName').focus();
+                setTimeout(() => document.getElementById('inputGroupName').focus(), 150);
             }
-        }
-
-        function backToLanding() {
-            document.getElementById('viewHostLogin').classList.add('hidden');
-            document.getElementById('viewPlayer').classList.add('hidden');
-            document.getElementById('viewHost').classList.add('hidden');
-            document.getElementById('viewLanding').classList.remove('hidden');
         }
 
         function confirmExit() {
@@ -519,91 +504,37 @@
         }
 
         // =================================================================
-        // 4. Lapisan Transport Lokal Tanpa Internet (BroadcastChannel + WebRTC LAN)
+        // 3. SISTEM KONEKSI KODE PIN 5 ANGKA (PEERJS P2P + BROADCASTCHANNEL)
         // =================================================================
-        let activeRole = null; // 'host' | 'player'
-        const myNodeId = 'node_' + Math.random().toString(36).substring(2, 9);
+        const PEER_PREFIX = 'bcc-islami-2026-';
+        let hostRoomPin = '';
+        let hostPeer = null;
+        let localChannel = null;
 
-        function sendBusMessage(payload) {
-            const envelope = {
-                ...payload,
-                senderId: myNodeId,
-                ts: Date.now()
-            };
-            if (localChannel) {
-                localChannel.postMessage(envelope);
-            }
-            try {
-                localStorage.setItem(STORAGE_BUS_KEY, JSON.stringify(envelope));
-            } catch (e) {}
-        }
-
-        function handleIncomingBusMessage(msg) {
-            if (!msg || msg.senderId === myNodeId) return;
-
-            if (activeRole === 'host') {
-                handleHostBusMessage(msg);
-            } else if (activeRole === 'player') {
-                handlePlayerBusMessage(msg);
-            }
-        }
-
-        if (localChannel) {
-            localChannel.onmessage = (e) => handleIncomingBusMessage(e.data);
-        }
-        window.addEventListener('storage', (e) => {
-            if (e.key === STORAGE_BUS_KEY && e.newValue) {
-                try {
-                    handleIncomingBusMessage(JSON.parse(e.newValue));
-                } catch (err) {}
-            }
-        });
-
-        // =================================================================
-        // 5. LOGIKA HOST (JURI - KODE 1234)
-        // =================================================================
         let hostBuzzerState = 'LOCKED';
         let hostPressOrder = [];
-        let hostPeers = new Map(); // id -> { name, connected, lastSeen }
-        let hostHeartbeatTimer = null;
+        let hostPeers = new Map(); // id -> { conn, name, connected, isLocal }
+        let isDemoMode = false;
 
-        function activateHostRoom() {
-            const pin = document.getElementById('inputHostPin').value.trim();
-            if (pin !== HOST_CODE) {
-                showToast('Kode Juri salah! Gunakan angka 1234.', 'error');
-                document.getElementById('inputHostPin').focus();
-                return;
-            }
-
-            initAudio();
-            activeRole = 'host';
-            document.getElementById('viewHostLogin').classList.add('hidden');
-            document.getElementById('viewHost').classList.remove('hidden');
-
-            hostBroadcastDiscoveryPing();
-            if (hostHeartbeatTimer) clearInterval(hostHeartbeatTimer);
-            hostHeartbeatTimer = setInterval(() => {
-                hostBroadcastDiscoveryPing();
-                checkStalePeers();
-            }, 2500);
-
-            renderHostUI();
-            showToast('Ruang Juri aktif (Kode 1234). Siap menerima peserta kode 4321!', 'success');
+        function generateFiveDigitPin() {
+            return Math.floor(10000 + Math.random() * 90000).toString();
         }
 
         function startDemoMode() {
+            isDemoMode = true;
             initAudio();
-            activeRole = 'host';
             document.getElementById('viewLanding').classList.add('hidden');
             document.getElementById('viewHost').classList.remove('hidden');
+            hostRoomPin = '88888';
+            document.getElementById('hostRoomCodeDisplay').textContent = hostRoomPin;
+            document.getElementById('hostNetworkBadge').textContent = '● Mode Simulasi';
             document.getElementById('demoSimulatorBar').classList.remove('hidden');
 
-            hostPeers.set('demo_1', { name: 'Regu Abu Bakar', connected: true, lastSeen: Infinity, isDemo: true });
-            hostPeers.set('demo_2', { name: 'Regu Umar', connected: true, lastSeen: Infinity, isDemo: true });
-            hostPeers.set('demo_3', { name: 'Regu Utsman', connected: true, lastSeen: Infinity, isDemo: true });
-
+            hostPeers.set('demo_1', { name: 'Regu Abu Bakar', connected: true, isDemo: true });
+            hostPeers.set('demo_2', { name: 'Regu Umar', connected: true, isDemo: true });
+            hostPeers.set('demo_3', { name: 'Regu Utsman', connected: true, isDemo: true });
             renderHostUI();
-            showToast('Mode Simulasi 3 Regu aktif! Tekan BUKA BEL lalu uji tombol regu.', 'info');
+            showToast('Mode Simulasi 1 HP aktif! Tekan BUKA BEL lalu uji tombol regu.', 'info');
         }
 
         function simulateDemoBuzz(groupName) {
@@ -618,84 +549,117 @@
             }
         }
 
-        function hostBroadcastDiscoveryPing() {
-            sendBusMessage({
-                type: 'HOST_BEACON',
-                hostCode: HOST_CODE,
-                state: hostBuzzerState,
-                winnerId: hostPressOrder[0]?.id || null,
-                winnerName: hostPressOrder[0]?.name || null
-            });
-        }
+        // Inisialisasi Host dengan Kode 5 Angka Otomatis
+        function initHostRoom(retryCount = 0) {
+            hostRoomPin = generateFiveDigitPin();
+            document.getElementById('hostRoomCodeDisplay').textContent = hostRoomPin;
+            const badge = document.getElementById('hostNetworkBadge');
+            badge.textContent = 'Menyiapkan...';
 
-        function checkStalePeers() {
-            const now = Date.now();
-            let changed = false;
-            hostPeers.forEach((peer) => {
-                if (!peer.isDemo && peer.connected && (now - peer.lastSeen > 8000)) {
-                    peer.connected = false;
-                    changed = true;
-                }
-            });
-            if (changed) renderHostUI();
-        }
-
-        function handleHostBusMessage(msg) {
-            if (msg.type === 'PLAYER_JOIN_REQUEST' && msg.playerCode === PLAYER_CODE) {
-                const isNew = !hostPeers.has(msg.senderId);
-                hostPeers.set(msg.senderId, {
-                    name: msg.name || 'Kelompok',
-                    connected: true,
-                    lastSeen: Date.now()
-                });
-
-                // Balas konfirmasi langsung ke peserta
-                sendBusMessage({
-                    type: 'HOST_JOIN_ACK',
-                    targetId: msg.senderId,
-                    hostCode: HOST_CODE,
-                    state: hostBuzzerState,
-                    winnerId: hostPressOrder[0]?.id || null,
-                    winnerName: hostPressOrder[0]?.name || null
-                });
-
-                renderHostUI();
-                if (isNew) {
-                    showToast(`${msg.name} bergabung ke lomba!`, 'success');
-                }
-            } else if (msg.type === 'PLAYER_HEARTBEAT' && msg.playerCode === PLAYER_CODE) {
-                if (hostPeers.has(msg.senderId)) {
-                    const p = hostPeers.get(msg.senderId);
-                    p.connected = true;
-                    p.lastSeen = Date.now();
-                } else {
-                    hostPeers.set(msg.senderId, {
-                        name: msg.name || 'Kelompok',
-                        connected: true,
-                        lastSeen: Date.now()
-                    });
-                    renderHostUI();
-                }
-            } else if (msg.type === 'PLAYER_BUZZ' && msg.playerCode === PLAYER_CODE) {
-                if (!hostPeers.has(msg.senderId)) {
-                    hostPeers.set(msg.senderId, {
-                        name: msg.name || 'Kelompok',
-                        connected: true,
-                        lastSeen: Date.now()
-                    });
-                }
-                handleHostReceiveBuzz(msg.senderId);
+            // 1. Aktifkan BroadcastChannel (untuk koneksi instan antar-tab di perangkat yang sama)
+            if ('BroadcastChannel' in window) {
+                if (localChannel) localChannel.close();
+                localChannel = new BroadcastChannel(PEER_PREFIX + hostRoomPin);
+                localChannel.onmessage = (ev) => {
+                    const msg = ev.data;
+                    if (msg.type === 'LOCAL_JOIN') {
+                        hostPeers.set(msg.senderId, {
+                            name: msg.name || 'Kelompok',
+                            connected: true,
+                            isLocal: true
+                        });
+                        localChannel.postMessage({
+                            type: 'STATE_UPDATE',
+                            state: hostBuzzerState,
+                            winnerId: hostPressOrder[0]?.id || null,
+                            winnerName: hostPressOrder[0]?.name || null
+                        });
+                        renderHostUI();
+                        showToast(`${msg.name} bergabung!`, 'success');
+                    } else if (msg.type === 'LOCAL_BUZZ') {
+                        handleHostReceiveBuzz(msg.senderId);
+                    }
+                };
             }
+
+            // 2. Aktifkan PeerJS P2P (untuk koneksi antar-HP via Kode 5 Angka)
+            if (typeof Peer !== 'undefined') {
+                try {
+                    hostPeer = new Peer(PEER_PREFIX + hostRoomPin, {
+                        debug: 0
+                    });
+
+                    hostPeer.on('open', () => {
+                        badge.textContent = '● Siap Terhubung';
+                        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-800 border border-amber-400/60 text-[10px] font-bold text-amber-300';
+                        renderHostUI();
+                    });
+
+                    hostPeer.on('connection', (conn) => {
+                        const peerId = conn.peer;
+                        conn.on('open', () => {
+                            const existing = hostPeers.get(peerId) || { conn, name: 'Kelompok Baru', connected: true };
+                            existing.conn = conn;
+                            existing.connected = true;
+                            hostPeers.set(peerId, existing);
+
+                            conn.send({
+                                type: 'STATE_UPDATE',
+                                state: hostBuzzerState,
+                                winnerId: hostPressOrder[0]?.id || null,
+                                winnerName: hostPressOrder[0]?.name || null
+                            });
+                            renderHostUI();
+                        });
+
+                        conn.on('data', (msg) => {
+                            if (msg && msg.type === 'JOIN_INFO') {
+                                const p = hostPeers.get(peerId) || { conn, connected: true };
+                                p.name = msg.name || 'Kelompok';
+                                p.connected = true;
+                                hostPeers.set(peerId, p);
+                                renderHostUI();
+                                showToast(`${p.name} bergabung!`, 'success');
+                            } else if (msg && msg.type === 'BUZZ') {
+                                handleHostReceiveBuzz(peerId);
+                            }
+                        });
+
+                        conn.on('close', () => {
+                            if (hostPeers.has(peerId)) {
+                                const p = hostPeers.get(peerId);
+                                p.connected = false;
+                                renderHostUI();
+                                showToast(`${p.name} terputus`, 'warn');
+                            }
+                        });
+                    });
+
+                    hostPeer.on('error', (err) => {
+                        if (err.type === 'unavailable-id' && retryCount < 5) {
+                            hostPeer.destroy();
+                            initHostRoom(retryCount + 1);
+                        } else {
+                            badge.textContent = '● Mode Lokal';
+                            badge.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200';
+                        }
+                    });
+                } catch (e) {
+                    badge.textContent = '● Mode Lokal';
+                }
+            }
+            renderHostUI();
         }
 
-        function broadcastStateToPlayers() {
-            sendBusMessage({
-                type: 'STATE_UPDATE',
-                hostCode: HOST_CODE,
-                state: hostBuzzerState,
-                winnerId: hostPressOrder[0]?.id || null,
-                winnerName: hostPressOrder[0]?.name || null
+        function broadcastToPlayers(payload) {
+            hostPeers.forEach((peer) => {
+                if (peer.conn && peer.conn.open) {
+                    peer.conn.send(payload);
+                }
             });
+            if (localChannel) {
+                localChannel.postMessage(payload);
+            }
         }
 
         function hostSetBuzzerState(newState) {
@@ -705,7 +669,13 @@
             } else {
                 playBeep('lock');
             }
-            broadcastStateToPlayers();
+
+            broadcastToPlayers({
+                type: 'STATE_UPDATE',
+                state: hostBuzzerState,
+                winnerId: hostPressOrder[0]?.id || null,
+                winnerName: hostPressOrder[0]?.name || null
+            });
             renderHostUI();
         }
 
@@ -713,7 +683,13 @@
             hostPressOrder = [];
             hostBuzzerState = 'OPEN';
             playBeep('open');
-            broadcastStateToPlayers();
+
+            broadcastToPlayers({
+                type: 'STATE_UPDATE',
+                state: 'OPEN',
+                winnerId: null,
+                winnerName: null
+            });
             renderHostUI();
             showToast('Bel direset & dibuka untuk soal berikutnya!', 'info');
         }
@@ -741,16 +717,19 @@
                 playBeep('ding');
             }
 
-            broadcastStateToPlayers();
+            broadcastToPlayers({
+                type: 'STATE_UPDATE',
+                state: hostBuzzerState,
+                winnerId: hostPressOrder[0].id,
+                winnerName: hostPressOrder[0].name
+            });
+
             renderHostUI();
         }
 
         function renderHostUI() {
             const connectedPeers = Array.from(hostPeers.entries()).filter(([, p]) => p.connected);
-            const countLabel = document.getElementById('hostConnectedCount');
-            countLabel.innerHTML = connectedPeers.length > 0
-                ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${connectedPeers.length} Kelompok Terhubung</span>`
-                : `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>Menunggu Peserta (Kode 4321)...</span>`;
+            document.getElementById('hostConnectedCount').textContent = `${connectedPeers.length} Kelompok Terhubung`;
 
             const badge = document.getElementById('hostStatusBadge');
             const winnerCard = document.getElementById('hostWinnerCard');
@@ -782,8 +761,8 @@
             if (hostPeers.size === 0) {
                 listEl.innerHTML = `
                     <div class="text-center py-8 text-slate-500 text-sm">
-                        Menunggu kelompok bergabung dengan kode <strong class="text-emerald-800">4321</strong>...<br>
-                        <span class="text-xs text-slate-400">Pastikan HP Juri dan HP Kelompok berada di WiFi/Hotspot yang sama.</span>
+                        Belum ada kelompok yang bergabung.<br>
+                        Minta peserta memasukkan <strong class="text-emerald-800">Kode 5 Angka</strong> di atas pada HP masing-masing.
                     </div>`;
                 return;
             }
@@ -838,84 +817,152 @@
         }
 
         // =================================================================
-        // 6. LOGIKA KELOMPOK (PESERTA - KODE 4321)
+        // 4. LOGIKA KELOMPOK (PESERTA) - GABUNG DENGAN KODE PIN 5 ANGKA
         // =================================================================
+        let playerPeer = null;
+        let playerConn = null;
+        let playerLocalChannel = null;
+        let playerLocalId = 'local_' + Math.random().toString(36).substring(2, 8);
         let playerGroupName = '';
+        let playerJoinedPin = '';
         let playerBuzzerState = 'LOCKED';
         let playerHasBuzzed = false;
-        let playerConnectedToHost = false;
-        let playerHeartbeatTimer = null;
+        let isConnecting = false;
 
-        function joinWithPlayerCode() {
+        function handlePinInput(inputEl) {
+            // Hanya izinkan angka 0-9
+            inputEl.value = inputEl.value.replace(/[^0-9]/g, '').slice(0, 5);
+            // Jika nama sudah diisi dan 5 angka lengkap, otomatis hubungkan
+            if (inputEl.value.length === 5 && document.getElementById('inputGroupName').value.trim()) {
+                playerConnectWithPin();
+            }
+        }
+
+        function setJoinButtonLoading(loading) {
+            isConnecting = loading;
+            const btn = document.getElementById('btnPlayerJoin');
+            if (loading) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="animate-pulse">⏳ MENGHUBUNGKAN KE JURI...</span>`;
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = `<span>🔔 GABUNG SEKARANG</span>`;
+            }
+        }
+
+        function enterPlayerBuzzerScreen(pin) {
+            setJoinButtonLoading(false);
+            playerJoinedPin = pin;
+            document.getElementById('playerSetupCard').classList.add('hidden');
+            document.getElementById('playerBuzzerScreen').classList.remove('hidden');
+            document.getElementById('displayPlayerGroupName').textContent = playerGroupName;
+            document.getElementById('displayConnectedPin').textContent = pin;
+            showToast('Alhamdulillah, berhasil terhubung ke Juri!', 'success');
+        }
+
+        function playerConnectWithPin() {
+            if (isConnecting) return;
+
             const nameInput = document.getElementById('inputGroupName').value.trim();
-            const pinInput = document.getElementById('inputPlayerPin').value.trim();
+            const pinInput = document.getElementById('inputRoomPin').value.trim();
 
             if (!nameInput) {
                 showToast('Isi Nama Kelompok terlebih dahulu!', 'warn');
                 document.getElementById('inputGroupName').focus();
                 return;
             }
-            if (pinInput !== PLAYER_CODE) {
-                showToast('Kode Peserta salah! Masukkan angka 4321.', 'error');
-                document.getElementById('inputPlayerPin').focus();
+            if (pinInput.length !== 5) {
+                showToast('Masukkan tepat 5 angka kode dari Juri!', 'warn');
+                document.getElementById('inputRoomPin').focus();
                 return;
             }
 
             initAudio();
             playerGroupName = nameInput;
-            activeRole = 'player';
+            setJoinButtonLoading(true);
 
-            // Tampilkan layar bel peserta & kirim sinyal gabung otomatis
-            document.getElementById('playerSetupCard').classList.add('hidden');
-            document.getElementById('playerBuzzerScreen').classList.remove('hidden');
-            document.getElementById('displayPlayerGroupName').textContent = playerGroupName;
+            let connectedDone = false;
 
-            sendPlayerJoinRequest();
+            // Jalur A: Cek koneksi lokal antar-tab (BroadcastChannel)
+            if ('BroadcastChannel' in window) {
+                if (playerLocalChannel) playerLocalChannel.close();
+                playerLocalChannel = new BroadcastChannel(PEER_PREFIX + pinInput);
+                playerLocalChannel.onmessage = (ev) => {
+                    const msg = ev.data;
+                    if (msg.type === 'STATE_UPDATE') {
+                        if (!connectedDone) {
+                            connectedDone = true;
+                            enterPlayerBuzzerScreen(pinInput);
+                        }
+                        if (msg.state === 'OPEN' && !msg.winnerName) {
+                            playerHasBuzzed = false;
+                        }
+                        updatePlayerBuzzerUI(msg.state, msg.winnerName);
+                    }
+                };
+                playerLocalChannel.postMessage({
+                    type: 'LOCAL_JOIN',
+                    senderId: playerLocalId,
+                    name: playerGroupName
+                });
+            }
 
-            if (playerHeartbeatTimer) clearInterval(playerHeartbeatTimer);
-            playerHeartbeatTimer = setInterval(() => {
-                if (!playerConnectedToHost) {
-                    sendPlayerJoinRequest();
-                } else {
-                    sendBusMessage({
-                        type: 'PLAYER_HEARTBEAT',
-                        playerCode: PLAYER_CODE,
-                        name: playerGroupName
+            // Jalur B: Koneksi P2P antar-HP melalui PeerJS dengan Kode 5 Angka
+            if (typeof Peer !== 'undefined') {
+                if (playerPeer) playerPeer.destroy();
+                playerPeer = new Peer({ debug: 0 });
+
+                const connectTimeout = setTimeout(() => {
+                    if (!connectedDone) {
+                        setJoinButtonLoading(false);
+                        showToast('Kode 5 angka tidak ditemukan. Pastikan HP Juri sudah membuka Panel Host.', 'error');
+                    }
+                }, 8000);
+
+                playerPeer.on('open', () => {
+                    playerConn = playerPeer.connect(PEER_PREFIX + pinInput, {
+                        reliable: true
                     });
-                }
-            }, 2000);
 
-            showToast('Masuk ruang lomba dengan kode 4321!', 'success');
-        }
+                    playerConn.on('open', () => {
+                        clearTimeout(connectTimeout);
+                        connectedDone = true;
+                        playerConn.send({
+                            type: 'JOIN_INFO',
+                            name: playerGroupName
+                        });
+                        enterPlayerBuzzerScreen(pinInput);
+                    });
 
-        function sendPlayerJoinRequest() {
-            sendBusMessage({
-                type: 'PLAYER_JOIN_REQUEST',
-                playerCode: PLAYER_CODE,
-                name: playerGroupName
-            });
-        }
+                    playerConn.on('data', (msg) => {
+                        if (msg && msg.type === 'STATE_UPDATE') {
+                            if (msg.state === 'OPEN' && !msg.winnerName) {
+                                playerHasBuzzed = false;
+                            }
+                            updatePlayerBuzzerUI(msg.state, msg.winnerName);
+                        }
+                    });
 
-        function handlePlayerBusMessage(msg) {
-            if (msg.hostCode !== HOST_CODE) return;
+                    playerConn.on('close', () => {
+                        showToast('Koneksi ke Juri terputus!', 'error');
+                        updatePlayerBuzzerUI('LOCKED', null);
+                    });
+                });
 
-            if (msg.type === 'HOST_JOIN_ACK' && msg.targetId === myNodeId) {
-                if (!playerConnectedToHost) {
-                    playerConnectedToHost = true;
-                    showToast('Alhamdulillah, tersambung langsung dengan Juri!', 'success');
-                }
-                updatePlayerBuzzerUI(msg.state, msg.winnerName, msg.winnerId);
-            } else if (msg.type === 'HOST_BEACON') {
-                if (!playerConnectedToHost) {
-                    sendPlayerJoinRequest();
-                }
-                updatePlayerBuzzerUI(msg.state, msg.winnerName, msg.winnerId);
-            } else if (msg.type === 'STATE_UPDATE') {
-                playerConnectedToHost = true;
-                if (msg.state === 'OPEN' && !msg.winnerName) {
-                    playerHasBuzzed = false;
-                }
-                updatePlayerBuzzerUI(msg.state, msg.winnerName, msg.winnerId);
+                playerPeer.on('error', () => {
+                    clearTimeout(connectTimeout);
+                    if (!connectedDone) {
+                        setJoinButtonLoading(false);
+                        showToast('Gagal terhubung. Periksa kembali 5 angka kode dari Juri.', 'error');
+                    }
+                });
+            } else {
+                setTimeout(() => {
+                    if (!connectedDone) {
+                        setJoinButtonLoading(false);
+                        showToast('Kode ruang tidak ditemukan.', 'error');
+                    }
+                }, 1500);
             }
         }
 
@@ -926,11 +973,15 @@
             if (navigator.vibrate) navigator.vibrate(150);
             playBeep('ding');
 
-            sendBusMessage({
-                type: 'PLAYER_BUZZ',
-                playerCode: PLAYER_CODE,
-                name: playerGroupName
-            });
+            if (playerConn && playerConn.open) {
+                playerConn.send({ type: 'BUZZ' });
+            }
+            if (playerLocalChannel) {
+                playerLocalChannel.postMessage({
+                    type: 'LOCAL_BUZZ',
+                    senderId: playerLocalId
+                });
+            }
 
             const btn = document.getElementById('bigBuzzerButton');
             const label = document.getElementById('bigBuzzerLabel');
@@ -939,13 +990,13 @@
             label.textContent = 'TERTEKAN!';
         }
 
-        function updatePlayerBuzzerUI(state, winnerName, winnerId) {
+        function updatePlayerBuzzerUI(state, winnerName) {
             playerBuzzerState = state;
             const banner = document.getElementById('playerStatusBanner');
             const btn = document.getElementById('bigBuzzerButton');
             const label = document.getElementById('bigBuzzerLabel');
 
-            const isMyTeamWinner = (winnerId && winnerId === myNodeId) || (winnerName && winnerName === playerGroupName);
+            const isMyTeamWinner = winnerName && winnerName === playerGroupName;
 
             if (isMyTeamWinner) {
                 banner.textContent = '🌙 KELOMPOK KAMU TERCEPAT! ⭐';

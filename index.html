@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bel Cerdas Cermat - Offline Futuristik</title>
-    
+
     <!-- 100% OFFLINE: Tanpa CDN, Tanpa Google Fonts, Tanpa Library Eksternal -->
     <style>
         :root {
@@ -197,17 +197,6 @@
         .role-name { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.5px; display: block; }
         .role-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; display: block; }
 
-        .code-chip {
-            padding: 7px 12px;
-            border-radius: 12px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-weight: 900;
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-        }
-        .role-host .code-chip { background: rgba(251, 191, 36, 0.2); color: var(--gold-neon); border: 1px solid var(--gold-neon); }
-        .role-player .code-chip { background: rgba(34, 211, 238, 0.15); color: var(--cyan-neon); border: 1px solid var(--cyan-neon); }
-
         .demo-trigger {
             width: 100%;
             padding: 13px;
@@ -287,6 +276,17 @@
             cursor: pointer;
         }
         .btn-copy:active { transform: scale(0.95); }
+
+        .conn-status {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--cyan-neon);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
         /* Kartu Status & Pemenang */
         .status-card {
@@ -615,7 +615,6 @@
                 </svg>
             </div>
             <h1 class="hero-title">BEL CERDAS CERMAT</h1>
-            <div class="badge-offline">⚡ 100% OFFLINE • KODE 5 ANGKA</div>
         </div>
 
         <div class="role-stack">
@@ -627,8 +626,8 @@
                         </svg>
                     </div>
                     <div>
-                        <span class="block text-lg sm:text-xl font-black text-white">JADI HOST (JURI)</span>
-                        <span class="block text-xs text-emerald-100 mt-0.5">Kontrol buka, kunci, reset bel</span>
+                        <span class="role-name">JADI HOST (JURI)</span>
+                        <span class="role-sub">Kontrol buka, kunci, reset bel</span>
                     </div>
                 </div>
             </button>
@@ -642,13 +641,12 @@
                         </svg>
                     </div>
                     <div>
-                        <span class="block text-lg sm:text-xl font-black text-emerald-950">JADI KELOMPOK</span>
-                        <span class="block text-xs text-slate-600 mt-0.5">Tombol bel cepat untuk peserta</span>
+                        <span class="role-name">JADI KELOMPOK</span>
+                        <span class="role-sub">Tombol bel cepat untuk peserta</span>
                     </div>
                 </div>
             </button>
-
-            <!-- Panduan Visual Singkat 3 Langkah -->
+        </div>
 
         <button onclick="startDemoMode()" class="demo-trigger">⚡ SIMULASI 1 PERANGKAT</button>
     </main>
@@ -657,21 +655,27 @@
          2. DASHBOARD HOST (JURI) - HANYA TOMBOL UTAMA & TAMPILAN KELOMPOK
     ===================================================================== -->
     <section id="viewHost" class="shell hidden">
-            <!-- Header Identitas Kelompok -->
-            <div class="bg-emerald-950 text-white border-b-2 border-amber-400 rounded-2xl px-4 py-3 flex items-center justify-between shadow-md">
+        <header class="host-header">
+            <div class="host-top-row">
                 <div>
-                    <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold block">Identitas Peserta</span>
-                    <h2 id="displayPlayerGroupName" class="text-lg sm:text-xl font-black text-white">KELOMPOK A</h2>
+                    <div class="host-title">DASHBOARD HOST (JURI)</div>
+                    <div id="hostConnectedCount" class="host-count">0 Kelompok Terhubung</div>
                 </div>
                 <button onclick="location.reload()" class="btn-exit">KELUAR</button>
             </div>
 
             <div class="pin-banner">
                 <div>
-                    <div class="pin-label">KODE RUANG (5 ANGKA)</div>
+                    <div class="pin-label">KODE RUANG</div>
                     <div id="hostRoomCodeDisplay" class="pin-digits">-----</div>
                 </div>
-                <button onclick="copyHostPinCode()" class="btn-copy">SALIN</button>
+                <div style="display:flex; gap:6px;">
+                    <button onclick="copyHostPinCode()" class="btn-copy">SALIN KODE</button>
+                    <button onclick="copyInviteLink()" class="btn-copy" style="background:var(--cyan-neon);">SALIN LINK</button>
+                </div>
+            </div>
+            <div class="conn-status">
+                <span id="hostConnStatusText">● Menyiapkan jaringan ruang...</span>
             </div>
         </header>
 
@@ -746,11 +750,12 @@
             </div>
 
             <div>
-                <label class="field-label">KODE 5 ANGKA JURI</label>
+                <label class="field-label">KODE RUANG JURI</label>
                 <input id="inputRoomPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="00000" oninput="handlePinInput(this)" class="cyber-input pin-field">
             </div>
 
             <button id="btnPlayerJoin" onclick="playerConnectWithPin()" class="btn-join">GABUNG</button>
+            <div id="playerConnHint" style="font-size:0.75rem; text-align:center; color:var(--text-muted); min-height:18px;"></div>
         </div>
 
         <!-- Layar Tombol Bel Peserta -->
@@ -777,11 +782,11 @@
     </section>
 
     <!-- =====================================================================
-         JAVASCRIPT 100% OFFLINE (WEBRTC LOCAL SIGNALING + BROADCAST + AUDIO)
+         JAVASCRIPT KONEKSI MULTI-PERANGKAT + LOKAL + AUDIO
     ===================================================================== -->
     <script>
         // =================================================================
-        // 1. WEB AUDIO API (SYNTHESIZER SUARA BEL 100% OFFLINE)
+        // 1. WEB AUDIO API (SYNTHESIZER SUARA BEL)
         // =================================================================
         let audioCtx = null;
 
@@ -868,6 +873,19 @@
             showToast(`Kode ${hostRoomPin} disalin`, 'success');
         }
 
+        function copyInviteLink() {
+            if (!hostRoomPin) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('pin', hostRoomPin);
+            const temp = document.createElement('input');
+            temp.value = url.toString();
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Link undangan disalin! Kirim ke HP peserta', 'success');
+        }
+
         function selectRole(role) {
             initAudio();
             document.getElementById('viewLanding').classList.add('hidden');
@@ -880,18 +898,41 @@
             }
         }
 
+        // Otomatis buka form peserta jika membuka link undangan (?pin=12345)
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const autoPin = params.get('pin');
+            if (autoPin && /^\d{5}$/.test(autoPin)) {
+                selectRole('player');
+                document.getElementById('inputRoomPin').value = autoPin;
+            }
+        });
+
         // =================================================================
-        // 3. SISTEM SINKRONISASI 100% OFFLINE (BROADCAST + STORAGE + WEBRTC)
+        // 3. SISTEM KONEKSI ANTAR-HP (PEERJS P2P + BROADCAST FALLBACK)
         // =================================================================
-        const CHANNEL_PREFIX = 'bcc-offline-room-';
+        const CHANNEL_PREFIX = 'bcc-room-v2-';
         let hostRoomPin = '';
         let hostChannel = null;
+        let hostPeer = null;
+        let hostConnections = new Map();
         let hostBuzzerState = 'LOCKED';
         let hostPressOrder = [];
         let hostPeers = new Map();
 
         function generateFiveDigitPin() {
             return Math.floor(10000 + Math.random() * 90000).toString();
+        }
+
+        function loadPeerLibrary() {
+            return new Promise((resolve) => {
+                if (window.Peer) return resolve(true);
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+                script.onload = () => resolve(true);
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+            });
         }
 
         // Mode Simulasi 1 Perangkat
@@ -901,6 +942,7 @@
             document.getElementById('viewHost').classList.remove('hidden');
             hostRoomPin = '88888';
             document.getElementById('hostRoomCodeDisplay').textContent = hostRoomPin;
+            document.getElementById('hostConnStatusText').textContent = '● Mode Simulasi Aktif';
             document.getElementById('demoSimulatorBar').classList.remove('hidden');
 
             hostPeers.set('sim_1', { name: 'Kelompok A', connected: true });
@@ -921,26 +963,21 @@
             }
         }
 
-        // Inisialisasi Host 100% Offline
-        function initHostRoom() {
+        // Inisialisasi Host Multi-Perangkat
+        async function initHostRoom() {
             hostRoomPin = generateFiveDigitPin();
             document.getElementById('hostRoomCodeDisplay').textContent = hostRoomPin;
+            const statusEl = document.getElementById('hostConnStatusText');
 
             const roomKey = CHANNEL_PREFIX + hostRoomPin;
 
-            // Simpan status ruang secara lokal agar langsung terbaca offline
-            try {
-                localStorage.setItem(roomKey + '-active', '1');
-            } catch (e) {}
-
-            // 1. BroadcastChannel Offline
+            // 1. Jalur Lokal Satu Perangkat (BroadcastChannel & Storage)
             if ('BroadcastChannel' in window) {
                 if (hostChannel) hostChannel.close();
                 hostChannel = new BroadcastChannel(roomKey);
                 hostChannel.onmessage = (ev) => processHostMessage(ev.data);
             }
 
-            // 2. Storage Event Fallback (untuk browser offline tanpa BroadcastChannel)
             window.addEventListener('storage', (ev) => {
                 if (ev.key === roomKey + '-msg' && ev.newValue) {
                     try {
@@ -949,12 +986,77 @@
                 }
             });
 
+            // 2. Jalur Lintas HP (PeerJS WebRTC)
+            const peerReady = await loadPeerLibrary();
+            if (peerReady && window.Peer) {
+                try {
+                    if (hostPeer) hostPeer.destroy();
+                    hostPeer = new Peer(roomKey, {
+                        config: {
+                            iceServers: [
+                                { urls: 'stun:stun.l.google.com:19302' },
+                                { urls: 'stun:stun1.l.google.com:19302' },
+                                { urls: 'stun:stun2.l.google.com:19302' }
+                            ]
+                        }
+                    });
+
+                    hostPeer.on('open', () => {
+                        statusEl.textContent = '● Ruang Siap Menerima HP Peserta';
+                        statusEl.style.color = '#6ee7b7';
+                    });
+
+                    hostPeer.on('connection', (conn) => {
+                        conn.on('open', () => {
+                            conn.send({
+                                type: 'STATE_UPDATE',
+                                state: hostBuzzerState,
+                                winnerName: hostPressOrder[0]?.name || null
+                            });
+                        });
+
+                        conn.on('data', (data) => {
+                            if (data && data.senderId) {
+                                hostConnections.set(data.senderId, conn);
+                            }
+                            processHostMessage(data);
+                        });
+
+                        conn.on('close', () => {
+                            for (const [id, c] of hostConnections.entries()) {
+                                if (c === conn) {
+                                    hostConnections.delete(id);
+                                    hostPeers.delete(id);
+                                    renderHostUI();
+                                    break;
+                                }
+                            }
+                        });
+                    });
+
+                    hostPeer.on('error', (err) => {
+                        if (err.type === 'unavailable-id') {
+                            initHostRoom();
+                        } else {
+                            statusEl.textContent = '● Mode Lokal Aktif (Pastikan terhubung jaringan)';
+                            statusEl.style.color = '#fbbf24';
+                        }
+                    });
+                } catch (e) {
+                    statusEl.textContent = '● Mode Lokal Aktif';
+                }
+            } else {
+                statusEl.textContent = '● Mode Lokal Aktif (Tanpa Internet)';
+                statusEl.style.color = '#fbbf24';
+            }
+
             renderHostUI();
         }
 
         function processHostMessage(msg) {
             if (!msg || !msg.type) return;
             if (msg.type === 'JOIN') {
+                const isNew = !hostPeers.has(msg.senderId);
                 hostPeers.set(msg.senderId, {
                     name: msg.name || 'Kelompok',
                     connected: true
@@ -965,7 +1067,7 @@
                     winnerName: hostPressOrder[0]?.name || null
                 });
                 renderHostUI();
-                showToast(`${msg.name} bergabung`, 'success');
+                if (isNew) showToast(`${msg.name} bergabung`, 'success');
             } else if (msg.type === 'BUZZ') {
                 handleHostReceiveBuzz(msg.senderId);
             }
@@ -975,6 +1077,11 @@
             const roomKey = CHANNEL_PREFIX + hostRoomPin;
             if (hostChannel) {
                 hostChannel.postMessage(payload);
+            }
+            for (const conn of hostConnections.values()) {
+                if (conn && conn.open) {
+                    try { conn.send(payload); } catch (e) {}
+                }
             }
             try {
                 localStorage.setItem(roomKey + '-state', JSON.stringify({ ...payload, ts: Date.now() }));
@@ -1108,9 +1215,11 @@
         }
 
         // =================================================================
-        // 4. LOGIKA PESERTA (KELOMPOK) - 100% OFFLINE
+        // 4. LOGIKA PESERTA (KELOMPOK) - KONEKSI MULTI-HP + LOKAL
         // =================================================================
         let playerChannel = null;
+        let playerPeer = null;
+        let playerConn = null;
         let playerId = 'grp_' + Math.random().toString(36).substring(2, 8);
         let playerGroupName = '';
         let playerJoinedPin = '';
@@ -1124,9 +1233,11 @@
             }
         }
 
-        function playerConnectWithPin() {
+        async function playerConnectWithPin() {
             const nameInput = document.getElementById('inputGroupName').value.trim();
             const pinInput = document.getElementById('inputRoomPin').value.trim();
+            const joinBtn = document.getElementById('btnPlayerJoin');
+            const hintEl = document.getElementById('playerConnHint');
 
             if (!nameInput) {
                 showToast('Isi nama kelompok', 'warn');
@@ -1143,14 +1254,34 @@
             playerGroupName = nameInput;
             playerJoinedPin = pinInput;
 
-            const roomKey = CHANNEL_PREFIX + pinInput;
+            joinBtn.disabled = true;
+            joinBtn.textContent = 'MENGHUBUNGKAN...';
+            hintEl.textContent = 'Mencari ruang juri...';
 
+            const roomKey = CHANNEL_PREFIX + pinInput;
+            let connectedSuccess = false;
+
+            const enterPlayerArena = () => {
+                if (connectedSuccess) return;
+                connectedSuccess = true;
+                joinBtn.disabled = false;
+                joinBtn.textContent = 'GABUNG';
+                hintEl.textContent = '';
+                document.getElementById('playerSetupCard').classList.add('hidden');
+                document.getElementById('playerBuzzerScreen').classList.remove('hidden');
+                document.getElementById('displayPlayerGroupName').textContent = playerGroupName;
+                document.getElementById('displayConnectedPin').textContent = pinInput;
+                showToast('Terhubung ke Juri', 'success');
+            };
+
+            // 1. Jalur Lokal Satu Perangkat (BroadcastChannel & Storage)
             if ('BroadcastChannel' in window) {
                 if (playerChannel) playerChannel.close();
                 playerChannel = new BroadcastChannel(roomKey);
                 playerChannel.onmessage = (ev) => {
                     const msg = ev.data;
                     if (msg && msg.type === 'STATE_UPDATE') {
+                        enterPlayerArena();
                         if (msg.state === 'OPEN' && !msg.winnerName) {
                             playerHasBuzzed = false;
                         }
@@ -1168,6 +1299,7 @@
                 if (ev.key === roomKey + '-state' && ev.newValue) {
                     try {
                         const msg = JSON.parse(ev.newValue);
+                        enterPlayerArena();
                         if (msg.state === 'OPEN' && !msg.winnerName) {
                             playerHasBuzzed = false;
                         }
@@ -1185,11 +1317,75 @@
                 }));
             } catch (e) {}
 
-            document.getElementById('playerSetupCard').classList.add('hidden');
-            document.getElementById('playerBuzzerScreen').classList.remove('hidden');
-            document.getElementById('displayPlayerGroupName').textContent = playerGroupName;
-            document.getElementById('displayConnectedPin').textContent = pinInput;
-            showToast('Terhubung ke Juri', 'success');
+            // 2. Jalur Lintas HP (PeerJS WebRTC)
+            const peerReady = await loadPeerLibrary();
+            if (peerReady && window.Peer) {
+                try {
+                    if (playerPeer) playerPeer.destroy();
+                    playerPeer = new Peer({
+                        config: {
+                            iceServers: [
+                                { urls: 'stun:stun.l.google.com:19302' },
+                                { urls: 'stun:stun1.l.google.com:19302' },
+                                { urls: 'stun:stun2.l.google.com:19302' }
+                            ]
+                        }
+                    });
+
+                    const timeoutTimer = setTimeout(() => {
+                        if (!connectedSuccess) {
+                            joinBtn.disabled = false;
+                            joinBtn.textContent = 'COBA GABUNG LAGI';
+                            hintEl.textContent = 'Ruang tidak ditemukan. Periksa kode & koneksi internet/hotspot.';
+                            showToast('Gagal terhubung ke kode ' + pinInput, 'error');
+                        }
+                    }, 8000);
+
+                    playerPeer.on('open', () => {
+                        playerConn = playerPeer.connect(roomKey, { reliable: true });
+
+                        playerConn.on('open', () => {
+                            clearTimeout(timeoutTimer);
+                            playerConn.send({
+                                type: 'JOIN',
+                                senderId: playerId,
+                                name: playerGroupName
+                            });
+                            enterPlayerArena();
+                        });
+
+                        playerConn.on('data', (msg) => {
+                            if (msg && msg.type === 'STATE_UPDATE') {
+                                if (msg.state === 'OPEN' && !msg.winnerName) {
+                                    playerHasBuzzed = false;
+                                }
+                                updatePlayerBuzzerUI(msg.state, msg.winnerName);
+                            }
+                        });
+
+                        playerConn.on('close', () => {
+                            showToast('Koneksi ke Juri terputus', 'error');
+                        });
+                    });
+
+                    playerPeer.on('error', () => {
+                        clearTimeout(timeoutTimer);
+                        if (!connectedSuccess) {
+                            joinBtn.disabled = false;
+                            joinBtn.textContent = 'COBA GABUNG LAGI';
+                            hintEl.textContent = 'Kode ruang salah atau Host belum siap.';
+                            showToast('Kode ruang tidak ditemukan', 'error');
+                        }
+                    });
+                } catch (e) {
+                    enterPlayerArena();
+                }
+            } else {
+                // Jika browser sepenuhnya tanpa internet, tetap izinkan masuk mode lokal
+                setTimeout(() => {
+                    if (!connectedSuccess) enterPlayerArena();
+                }, 400);
+            }
         }
 
         function playerPressBuzzer() {
@@ -1206,6 +1402,9 @@
                 ts: Date.now()
             };
 
+            if (playerConn && playerConn.open) {
+                try { playerConn.send(payload); } catch (e) {}
+            }
             if (playerChannel) playerChannel.postMessage(payload);
             try {
                 localStorage.setItem(roomKey + '-msg', JSON.stringify(payload));
